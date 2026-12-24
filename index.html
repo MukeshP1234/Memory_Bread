@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankipan AI — Doraemon Memory Bread Flashcards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Doraemon-themed Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="bell-badge" aria-hidden="true">
+          <span class="bell-ring"></span>
+          <span class="bell-dot"></span>
+        </div>
+        <div>
+          <h1>Ankipan AI</h1>
+          <p class="subtitle">Doraemon's Memory Bread Flashcards</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="deck-select-wrap">
+          <span class="sr-only">Choose Deck</span>
+          <select id="deckSelect" aria-label="Choose flashcard deck"></select>
+        </label>
+
+        <div class="progress-pill" title="Slices memorized in current deck">
+          <span class="progress-label" id="progressText">0 / 0 eaten</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Panel: Memory Bread Toaster / AI Imprinter -->
+      <aside class="toaster-panel" aria-label="Memory Bread Imprinter">
+        <div class="panel-header">
+          <span class="gadget-tag">4D Pocket Gadget</span>
+          <h2>Press Notes onto Bread</h2>
+          <p>Paste study notes or type any topic to bake a fresh batch of Memory Bread slices.</p>
+        </div>
+
+        <form id="imprintForm" class="imprint-form">
+          <label for="topicInput" class="field-label">Topic or Study Notes</label>
+          <textarea
+            id="topicInput"
+            rows="6"
+            placeholder="e.g. Photosynthesis&#10;&#10;Or paste notes like:&#10;Mitochondria: powerhouse of the cell&#10;Chloroplast: converts sunlight into glucose"
+            required
+          ></textarea>
+
+          <div class="quick-chips" aria-label="Sample topics">
+            <span class="chips-label">Try:</span>
+            <button type="button" class="chip-btn" data-sample="photosynthesis">Photosynthesis</button>
+            <button type="button" class="chip-btn" data-sample="solar">Solar System</button>
+            <button type="button" class="chip-btn" data-sample="python">Python Basics</button>
+          </div>
+
+          <div class="form-row">
+            <div class="field-group">
+              <label for="countSelect" class="field-label">Slices</label>
+              <select id="countSelect">
+                <option value="4">4 slices</option>
+                <option value="6" selected>6 slices</option>
+                <option value="8">8 slices</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="modeSelect" class="field-label">Generation</label>
+              <select id="modeSelect">
+                <option value="auto" selected>Smart (Auto)</option>
+                <option value="gemini">Gemini AI</option>
+              </select>
+            </div>
+          </div>
+
+          <details class="api-details">
+            <summary>Optional: Use Gemini API Key</summary>
+            <div class="api-inner">
+              <label for="apiKeyInput" class="field-label">Gemini API Key (saved locally)</label>
+              <input
+                type="password"
+                id="apiKeyInput"
+                placeholder="AIza..."
+                autocomplete="off"
+              />
+              <p class="hint">
+                No key? No problem! Smart Auto mode parses your notes or generates topic cards offline.
+              </p>
+            </div>
+          </details>
+
+          <button type="submit" class="btn btn-primary btn-imprint" id="imprintBtn">
+            <span class="btn-icon">🍞</span>
+            <span>Press onto Bread</span>
+          </button>
+        </form>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- Right Stage: Interactive Memory Bread Card -->
+      <section class="study-stage" aria-label="Flashcard Study Area">
+        <div class="stage-meta">
+          <span class="deck-badge" id="deckTitleBadge">Loading...</span>
+          <div class="stage-actions-top">
+            <button type="button" class="btn btn-ghost btn-sm" id="soundToggleBtn" title="Toggle sound effects" aria-pressed="true">
+              🔊 Sound: On
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="shuffleBtn" title="Shuffle slices in this deck">
+              🔀 Shuffle
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="retoatBtn" title="Reset all slices in this deck">
+              Re-toast Deck
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm btn-danger-text" id="deleteDeckBtn" title="Delete custom deck">
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Bread Slice Flashcard -->
+        <div class="card-scene">
+          <div
+            class="bread-card"
+            id="breadCard"
+            tabindex="0"
+            role="button"
+            aria-label="Flashcard. Press Space or click to flip."
+          >
+            <div class="bread-face bread-front">
+              <div class="bread-crust-inner">
+                <div class="face-top">
+                  <span class="face-pill">Question</span>
+                  <span class="slice-number" id="sliceNumberFront">Slice 1</span>
+                </div>
+                <div class="face-content">
+                  <p id="cardQuestion">Select or imprint a deck to start studying!</p>
+                </div>
+                <div class="face-footer">
+                  <span>Tap slice or press Space to flip</span>
+                </div>
+              </div>
+              <div class="bite-stamp" id="biteStampFront" aria-hidden="true">EATEN!</div>
+            </div>
+
+            <div class="bread-face bread-back">
+              <div class="bread-crust-inner">
+                <div class="face-top">
+                  <span class="face-pill face-pill-answer">Answer</span>
+                  <span class="slice-number" id="sliceNumberBack">Slice 1</span>
+                </div>
+                <div class="face-content">
+                  <p id="cardAnswer">The answer will appear here.</p>
+                </div>
+                <div class="face-footer">
+                  <span>Did you remember it?</span>
+                </div>
+              </div>
+              <div class="bite-stamp" id="biteStampBack" aria-hidden="true">EATEN!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Controls -->
+        <div class="study-controls">
+          <button type="button" class="btn btn-outline" id="prevBtn" title="Previous slice (Left Arrow)">
+            ← Prev
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="keepBtn" title="Keep in review queue (K)">
+            Keep Studying
+          </button>
+
+          <button type="button" class="btn btn-eat" id="eatBtn" title="Mark memorized & eat slice (E)">
+            😋 Eat Slice (Got It!)
+          </button>
+
+          <button type="button" class="btn btn-outline" id="nextBtn" title="Next slice (Right Arrow)">
+            Next →
+          </button>
+        </div>
+
+        <!-- Celebration banner when all slices are eaten -->
+        <div class="victory-banner hidden" id="victoryBanner">
+          <span class="victory-emoji">🎉</span>
+          <div>
+            <strong>All slices eaten!</strong>
+            <p>You memorized every slice in this deck. Re-toast to review again or bake a new topic!</p>
+          </div>
+        </div>
+
+        <!-- Mini Bread Slice Tray -->
+        <div class="slice-tray-wrap">
+          <div class="tray-header">
+            <span>Bread Tray</span>
+            <span class="tray-hint">Click any slice to jump</span>
+          </div>
+          <div class="slice-tray" id="sliceTray" role="list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
